@@ -17,16 +17,18 @@
         "https://stac-extensions.github.io/sar/v1.2.0/schema.json", /* REQUIRED IF APPLICABLE */
         "https://stac-extensions.github.io/sat/v1.1.0/schema.json", /* REQUIRED IF APPLICABLE */
         "https://stac-extensions.github.io/timestamps/v1.1.0/schema.json", /* REQUIRED */
-        "https://stac-extensions.github.io/view/v1.0.0/schema.json" /* OPTIONAL */
+		"https://stac-extensions.github.io/vector/v0.1.0/schema.json", /* REQUIRED FOR VECTOR DATA */
+		"https://stac-extensions.github.io/view/v1.0.0/schema.json", /* OPTIONAL */
+		"https://stac-extensions.github.io/vpp/v0.1.0/schema.json" /* OPTIONAL */ 
     ],
     "id":"<PRODUCT_NAME>", /* REQUIRED Should be unique across the current and obsolete products published in the CDSE */
-    "bbox": [
+    "bbox": [ /* REQUIRED Product bbox */
         "<WEST_BOUNDING_LONGITUDE>",
         "<SOUTH_BOUNDING_LATITUDE>",
         "<EAST_BOUNDING_LONGITUDE>",
         "<NORTH_BOUNDING_LATITUDE>"
     ],
-    "geometry": {
+    "geometry": { /* REQUIRED Product footprint */
         "type":"Polygon",
         "coordinates": [
             [
@@ -54,15 +56,15 @@
         ]
     },
     "properties": {
-        "datetime":"<DATE>", /* REQUIRED. The searchable date and time of the assets, which must be in UTC. It is formatted according to RFC 3339, section 5.6." */
-        "description":"<STRING>", /* OPTIONAL. Detailed multi-line description to fully explain the STAC entity. CommonMark 0.29 syntax MAY be used for rich text representation. */
+        "datetime":"<DATE>", /* REQUIRED. The searchable date and time of the assets, which must be in UTC. For CLMS equals to nominal date. It is formatted according to RFC 3339, section 5.6." */
+        "description":"<STRING>", /* REQUIRED. Detailed multi-line description to fully explain the STAC entity. CommonMark 0.29 syntax MAY be used for rich text representation. */
         "end_datetime":"<DATE>", /* REQUIRED. The last or end date and time for the resource, in UTC. It is formatted as date-time according to RFC 3339, section 5.6. */
         "eo:cloud_cover":"<NUMBER>", /* OPTIONAL. Estimate of cloud as a percentage (0-100). */
         "eo:snow_cover":"<NUMBER>", /* OPTIONAL. Estimate of snow as a percentage (0-100). */
         "grid:code":"<STRING>", /* REQUIRED IF APPLICABLE. https://github.com/stac-extensions/grid#gridcode  */
         "gsd":"<NUMBER>", /* REQUIRED. Ground Sample Distance at the sensor, in meters (m), must be greater than 0. https://github.com/radiantearth/stac-spec/blob/master/commons/common-metadata.md#gsd  */
         "instruments":["<STRING>","<STRING>"], /* REQUIRED. list of instruments or sensor used (e.g., MODIS, ASTER, OLI, Canon F-1). */
-        "platform":"<STRING>", /* "REQUIRED. Unique name of the specific platform to which the instrument is attached. */
+        "platform":"<STRING>,<STRING>", /* "REQUIRED. Unique name of the specific platform to which the instrument is attached. */
         "processing:facility":"<STRING>", /* REQUIRED. The name of the facility that produced the data. For example, Copernicus S1 Core Ground Segment - DPA for product of Sentinel-1 satellites. */
         "processing:level":"<STRING>", /* REQUIRED. https://github.com/stac-extensions/processing?tab=readme-ov-file#suggested-processing-levels */
         "processing:lineage":"<STRING>", /* OPTIONAL. Lineage Information provided as free text information about the how observations were processed or models that were used to create the resource being described NASA ISO. For example, GRD Post Processing for GRD product of Sentinel-1 satellites. CommonMark 0.29 syntax MAY be used for rich text representation. */
@@ -71,6 +73,7 @@
         "product:type":"<STRING>", /* REQUIRED. The product type., */
         "product:timeliness":"<STRING>", /* REQUIRED. The average expected timeliness of the product as an ISO 8601 Duration., */
         "product:timeliness_category":"<STRING>", /* OPTIONAL. A proprietary category identifier for the timeliness of the product. e.g. NRT, */
+        "product:consolidation_period":"<STRING>", /* OPTIONAL. A Product consolidation period is the time between the first availability of a product for a given acquisition, in its earliest timeliness class, and the availability of its consolidated version. */
         "proj:code":"<STRING>|NULL", /* REQUIRED Authority and specific code of the data source (e.g., EPSG:3857) NULL for data in satellite projection. */
         "proj:shape": [ /* REQUIRED Number of pixels in Y and X directions for the default grid */
             "<PROJ_SHAPE_HEIGHT>",
@@ -86,7 +89,7 @@
             "<PROJ_TRANSFORM_6>",
             "<PROJ_TRANSFORM_7>",
             "<PROJ_TRANSFORM_8>"
-        ],
+        ], /* IMPORTANT: Use gdal version 3.12 and higher to compute. Earlier versions had a bug https://github.com/OSGeo/gdal/issues/13358 */
         "sar:center_frequency":"<NUMBER>", /* REQUIRED IF APPLICABLE The center frequency of the instrument, in gigahertz (GHz). */
         "sar:frequency_band":"<STRING>", /* REQUIRED IF APPLICABLE  The common name for the frequency band to make it easier to search for bands across instruments. https://github.com/stac-extensions/sar?tab=readme-ov-file#sarfrequency_band---common-frequency-band-names */
 	    "sar:instrument_mode":"<STRING>", /* REQUIRED IF APPLICABLE The name of the sensor acquisition mode that is commonly used. This should be the short name, if available. For example, WV for Wave mode of Sentinel-1 and Envisat ASAR satellites. */
@@ -102,11 +105,17 @@
         "sat:relative_orbit":"<NUMBER>", /* REQUIRED IF APPLICABLE. The relative orbit number at the time of acquisition.       */
         "start_datetime":"<DATE>", /* REQUIRED. The first or start date and time for the resource, in UTC. It is formatted as date-time according to RFC 3339, section 5.6 */
         "statistics":"<OBJECT>", /* OPTIONAL https://github.com/stac-extensions/stats#items-stats */
-        "updated":"<DATE>", /* ADDED BY CDSE. Date and time the corresponding STAC entity or Asset (see below) was updated last, in UTC. */
+        "updated":"<DATE>", /* ADDED BY CDSE. Date and time the corresponding STAC entity or Asset (see below) was updated last, in UTC. */,
+		"vector:geometry_types": "<STRING>", /* A list of the geometry types present in the dataset. */
+		"vector:mmu":"<NUMBER>", /* Minimum Mapping Unit - the smallest polygon area represented. */
+		"vector:mmw":"<NUMBER>", /* Minimal Mapping Width - the smallest real-world width represented as polygon. */
+		"vector:reference_scale":"<NUMBER>", /* Representative fraction denominator (e.g., 50000 for 1:50,000). */
         "view:azimuth":"<NUMBER>", /* OPTIONAL. Viewing azimuth angle. The angle measured from the sub-satellite point (point on the ground below the platform) between the scene center and true north. Measured clockwise from north in degrees (0-360). */
         "view:incidence_angle":"<NUMBER>", /* OPTIONAL. The incidence angle is the angle between the vertical (normal) to the intercepting surface and the line of sight back to the satellite at the scene center. Measured in degrees (0-90). */
         "view:sun_azimuth":"<NUMBER>", /* OPTIONAL. Viewing azimuth angle. The angle measured from the sub-satellite point (point on the ground below the platform) between the scene center and true north. Measured clockwise from north in degrees (0-360). */
-        "view:sun_elevation":"<NUMBER>" /* OPTIONAL. Sun elevation angle. The angle from the tangent of the scene center point to the sun. Measured from the horizon in degrees (-90-90). Negative values indicate the sun is below the horizon, e.g. sun elevation of -10° means the data was captured during nautical twilight. */
+        "view:sun_elevation":"<NUMBER>", /* OPTIONAL. Sun elevation angle. The angle from the tangent of the scene center point to the sun. Measured from the horizon in degrees (-90-90). Negative values indicate the sun is below the horizon, e.g. sun elevation of -10° means the data was captured during nautical twilight. */
+		"vpp:season":"<STRING>", /*	The VPP season number. One of S1 or S2. See below for details. */
+		"vpp:sub_parameter":"<STRING>" /* The VPP sub-parameter acronym. See below for the list of allowed values. */
     },
     "collection":"<CDSE_COLLECTION_NAME>", /* REQUIRED */
     "links": [
@@ -123,10 +132,10 @@
     ],
     "assets": {
         "Product": {
-        	"href":"s3://CLMS_PRODUCER_BUCKET_PATH/YYYY/MM/DD/PRODUCT_NAME.tar>", /*  YYYY/MM/DD <- year/month/date of a product upload */
+        	"href":"s3://CLMS_PRODUCER_BUCKET_PATH/YYYY/MM/DD/PRODUCT_NAME.tar>", /* YYYY/MM/DD <- year/month/date of a product upload */
         	"roles": [
                           "data",
-                          "metadata", 
+                          "metadata", /* REQUIRED if product contains a metadata file. */
                           "archive"
                      ],
         	"title":"TAR product", /* REQUIRED */
@@ -141,7 +150,7 @@
                 }
 			],
         	"data_type":"<STRING>", /* REQUIRED https://github.com/radiantearth/stac-spec/blob/master/commons/common-metadata.md#data-types */
-        	"description":"<STRING>", /* OPTIONAL A description of the Asset providing additional details, such as how it was processed or created. CommonMark 0.29 syntax MAY be used for rich text representation. */
+        	"description":"<STRING>", /* REQUIRED A description of the Asset providing additional details, such as how it was processed or created. CommonMark 0.29 syntax MAY be used for rich text representation. */
 	        "eo:center_wavelength":"<NUMBER>", /* REQUIRED IF APPLICABLE. The center wavelength of the band, in micrometers (μm). */
         	"eo:common_name":"<STRING>", /* REQUIRED IF APPLICABLE. The name commonly used to refer to the band to make it easier to search for bands across instruments. See the list of accepted common names. */
 	        "eo:full_width_half_max":"<NUMBER>", /* REQUIRED IF APPLICABLE. Full width at half maximum (FWHM). The width of the band, as measured at half the maximum transmission, in micrometers (μm). */
