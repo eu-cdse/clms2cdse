@@ -120,7 +120,7 @@
     "collection":"<CDSE_COLLECTION_NAME>", /* REQUIRED */
     "links": [
 		{
-		  "rel": "collection",
+		  "rel": "collection", /* REQUIRED. */
 		  "type": "application/json",
 		  "href": "https://stac.dataspace.copernicus.eu/v1/collections/<CDSE_COLLECTION_NAME>"
 		},
@@ -128,7 +128,15 @@
 			"rel":"SDI_URL", /* REQUIRED. */
 			"href":"<Relevant URL from https://sdi.eea.europa.eu/catalogue/srv/eng/catalog.search>",
 			"type":"text/html"
-		}
+		},
+	    { /* REQUIRED for vector data */
+			"rel": "wms", 
+			"href": "https://mapserver.dataspace.copernicus.eu/ogc",
+			"type": "image/png",
+			"title": "WMS - Land Cover Land Use 2021",
+			"wms:layers": ["<CDSE_COLLECTION_NAME>"],
+			"wms:transparent": true
+	    }
     ],
     "assets": {
         "Product": {
